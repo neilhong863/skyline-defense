@@ -66,6 +66,7 @@ python3 -m http.server 8000
 - `index.html`：整個遊戲，不需要編譯
 - `vendor/three.min.js`：3D 函式庫 [three.js](https://threejs.org/) r160（MIT 授權，見 `vendor/three-LICENSE.txt`）
 - `src/cloud.js`：會員與排行榜的連線程式，用 esbuild 打包成 `vendor/cloud.js`（內含 Firebase SDK，Apache 2.0 授權）
+- `src/firebase-config.json`：Firebase 網頁設定。這是公開識別資訊，不是密碼；資料由 `firestore.rules` 保護
 - `firestore.rules`：資料庫安全規則，限制每個人只能改自己的資料
 - `sw.js`、`manifest.webmanifest`：離線遊玩與安裝到桌面
 - `assets/`：圖示與 [Saira](https://github.com/Omnibus-Type/Saira) 字型（OFL 授權）
