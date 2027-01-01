@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me(u) { return request.auth != null && request.auth.uid == u; }
+    function admin() { return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function num(v, hi) { return v is int && v >= 0 && v <= hi; }
+    // 代號 1～12 字；照片只收小張 JPEG
+    function face(d) {
+      return d.n is string && d.n.size() >= 1 && d.n.size() <= 12 && num(d.a, 99)
+        && d.ph is string && d.ph.size() <= 9000
+        && (d.ph == '' || d.ph.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
+        && d.t == request.time;
+    }
+    function card(d) {
+      return d.keys().hasOnly(['n','a','ph','rk','rc','re','rx','hid','t']) && face(d)
+        && num(d.rk, 1000000) && num(d.rc, 36999999) && num(d.re, 9999999999) && num(d.rx, 89999);
+    }
+
+    // 完整存檔：只有本人看得到
+    match /users/{u} {
+      allow read, delete: if me(u);
+      allow create, update: if me(u) && request.resource.data.keys().hasOnly(['s','r','t'])
+        && request.resource.data.s is string && request.resource.data.s.size() < 200000
+        && request.resource.data.r is int && request.resource.data.t == request.time;
+    }
+    // 公開名片與排行榜：大家可看，只有本人能改；hid（1 禁用照片、2 隱藏）只有管理員能改
+    match /players/{u} {
+      allow read: if true;
+      allow create: if me(u) && card(request.resource.data) && request.resource.data.hid == 0;
+      allow update: if (me(u) && card(request.resource.data) && request.resource.data.hid == resource.data.hid
+          && (resource.data.hid == 0 || request.resource.data.ph == ''))
+        || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hid','ph']));
+      allow delete: if me(u) || admin();
+    }
+    match /days/{d}/scores/{u} {
+      allow read: if true;
+      allow create, update: if me(u) && request.resource.data.keys().hasOnly(['n','a','ph','sc','t'])
+        && face(request.resource.data) && num(request.resource.data.sc, 9999999)
+        && (request.resource.data.ph == '' || get(/databases/$(db)/documents/players/$(u)).data.hid == 0);
+      allow delete: if me(u) || admin();
+    }
+    match /reports/{id} {
+      allow create, update: if request.auth != null && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['to','by','t']) && id == request.resource.data.to + '_' + request.auth.uid;
+      allow read, delete: if admin();
+    }
+    match /admins/{u} { allow get: if me(u); }
+  }
+}
