@@ -2,5 +2,6 @@
   "apiKey": "AIzaSyAHNH_CZDzv9gdiEVPtM5z0kdEP9e-Sg8w",
   "authDomain": "skyline-defense-32227.firebaseapp.com",
   "projectId": "skyline-defense-32227",
-  "appId": "1:502981063206:web:fc721a812c75263876ace7"
+  "appId": "1:502981063206:web:fc721a812c75263876ace7",
+  "databaseURL": "https://skyline-defense-32227-default-rtdb.asia-southeast1.firebasedatabase.app"
 }

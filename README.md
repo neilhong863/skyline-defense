@@ -13,6 +13,7 @@
 - **五個戰場**：前線群島，以及取材自台灣海峽兩岸實際地貌的澎湖列島、東海岸斷崖、中央山脈、閩東海岸（距離經過壓縮）
 - **12 關戰役**：三章劇情，含夜戰、暴風雨、反艦、低空滲透，每關有支線目標
 - **8 位王牌**：各有不同打法，擊落後收進圖鑑
+- **和好友連線**：最多 4 人，傳連結就能加入。可以合作對抗 8 波敵機，也可以隊伍對戰或自由混戰（需登入）
 - **宿敵**：擊落你的敵機飛行員會記住你，升級後回來找你，擊敗他可領懸賞
 - **每日任務**：每天三個小目標，所有玩家相同
 - **無盡模式與每日挑戰**：無盡模式每兩波選一個強化
@@ -24,6 +25,8 @@
 - **新手訓練**：八個步驟，約一分鐘學會基本操作
 - **可以裝到手機桌面**：第一次開啟後，沒有網路也能玩
 - **設定**：畫質、靈敏度、按鈕大小、左手模式、震動、音量
+
+![三人合作](docs/coop.jpg)
 
 | 機庫 | 座艙 | 空中堡壘 |
 |---|---|---|
@@ -68,9 +71,10 @@ python3 -m http.server 8000
 
 - `index.html`：整個遊戲，不需要編譯
 - `vendor/three.min.js`：3D 函式庫 [three.js](https://threejs.org/) r160（MIT 授權，見 `vendor/three-LICENSE.txt`）
-- `src/cloud.js`：會員與排行榜的連線程式，用 esbuild 打包成 `vendor/cloud.js`（內含 Firebase SDK，Apache 2.0 授權）
-- `src/firebase-config.json`：Firebase 網頁設定。這是公開識別資訊，不是密碼；資料由 `firestore.rules` 保護
-- `firestore.rules`：資料庫安全規則，限制每個人只能改自己的資料
+- `src/cloud.js`：會員、排行榜與好友連線的程式，用 esbuild 打包成 `vendor/cloud.js`（內含 Firebase SDK，Apache 2.0 授權）
+- `src/firebase-config.json`：Firebase 網頁設定。這是公開識別資訊，不是密碼；資料由 `firestore.rules` 和 `database.rules.json` 保護
+- `firestore.rules`：存檔與排行榜的安全規則，限制每個人只能改自己的資料
+- `database.rules.json`：連線房間的安全規則，每個人只能改自己的座位和飛機狀態
 - `sw.js`、`manifest.webmanifest`：離線遊玩與安裝到桌面
 - `assets/`：圖示與 [Saira](https://github.com/Omnibus-Type/Saira) 字型（OFL 授權）
 - `privacy.html`：隱私說明

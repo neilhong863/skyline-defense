@@ -2,10 +2,21 @@
 import{initializeApp}from'firebase/app';
 import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,deleteUser}from'firebase/auth';
 import{getFirestore,doc,getDoc,setDoc,deleteDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCount,runTransaction,serverTimestamp}from'firebase/firestore/lite';
-let au,db;
+import{getDatabase,ref,get,set,update,remove,onValue,onChildAdded,onChildChanged,onDisconnect,runTransaction as rtx,serverTimestamp as rts,goOnline,goOffline}from'firebase/database';
+let au,db,ap,rd,tof=0,cf;
+const TS=v=>v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,TS(x)])):v==='\u0001ts'?rts():v,N=p=>ref(rd,p);
+/* 連線對戰用的即時資料庫：進入連線模式才開啟連線，離開房間就關閉 */
+const rt={
+ open(f){cf=f;if(rd){goOnline(rd);return rt.up}rd=getDatabase(ap);onValue(N('.info/serverTimeOffset'),s=>tof=s.val()||0);return rt.up=new Promise((ok,no)=>{const t=setTimeout(()=>no('timeout'),12000);onValue(N('.info/connected'),s=>{const c=!!s.val();if(c){clearTimeout(t);ok()}cf&&cf(c)})}).catch(e=>{rt.up=Promise.resolve();throw e})},
+ close(){if(rd)goOffline(rd)},now:()=>Date.now()+tof,
+ on:(p,f,e)=>onValue(N(p),s=>f(s.val()),e),
+ add(p,f){const g=s=>f(s.val(),s.key),r=N(p),a=onChildAdded(r,g),b=onChildChanged(r,g);return()=>{a();b()}},
+ get:p=>get(N(p)).then(s=>s.val()),set:(p,v)=>set(N(p),TS(v)),upd:(p,v)=>update(N(p),TS(v)),del:p=>remove(N(p)),
+ tx:(p,f)=>rtx(N(p),q=>{const v=f(q);return v===undefined?v:TS(v)},{applyLocally:false}).then(r=>({ok:r.committed})),
+ gone:p=>onDisconnect(N(p)).remove(),stay:p=>onDisconnect(N(p)).cancel()};
 const P=u=>doc(db,'players',u),U=u=>doc(db,'users',u),D=(d,u)=>doc(db,'days',String(d),'scores',u);
-window.CLOUD={
- init(cfg,cb){const a=initializeApp(cfg);au=getAuth(a);au.languageCode='zh-TW';db=getFirestore(a);onAuthStateChanged(au,u=>cb(u?u.uid:null))},
+window.CLOUD={rt,
+ init(cfg,cb){const a=ap=initializeApp(cfg);au=getAuth(a);au.languageCode='zh-TW';db=getFirestore(a);onAuthStateChanged(au,u=>cb(u?u.uid:null))},
  login(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return signInWithPopup(au,p).then(r=>r.user.uid)},
  logout:()=>signOut(au),
  async load(u){const d=await getDoc(U(u));return d.exists()?{s:d.data().s,r:d.data().r}:null},
