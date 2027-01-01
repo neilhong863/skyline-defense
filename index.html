@@ -207,7 +207,7 @@ const MISSIONS=[
 const PAVE=.4,RW={y:20,w:30,l:1300}; // 跑道：中心在原點，沿 Z 軸
 
 /* ---------- 場景 ---------- */
-const ren=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
+const ren=(()=>{try{return new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){$('start').textContent='無法開啟 3D 畫面';const p=document.createElement('p');p.style.cssText='margin:0 0 10px;font-size:15px;line-height:1.5;color:#ffdf9c';p.textContent='這個瀏覽器沒有開啟 3D 功能（WebGL）。請改用 Chrome 或 Safari 開啟，或到瀏覽器設定開啟硬體加速。';$('start').before(p);throw e}})();
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,2,24000);
 ren.toneMapping=T.ACESFilmicToneMapping;
 /* 時段：每一關各有光線。sun=[方位,仰角] */
