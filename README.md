@@ -80,6 +80,7 @@ python3 -m http.server 8000
 - `database.rules.json`：連線房間的安全規則，每個人只能改自己的座位和飛機狀態
 - `sw.js`、`manifest.webmanifest`：離線遊玩與安裝到桌面
 - `assets/`：圖示與 [Saira](https://github.com/Omnibus-Type/Saira) 字型（OFL 授權）
+- `audio/`：原創配樂四首，曲譜與混音由程式產生；樂器取樣來自 FluidR3 GM SoundFont（Frank Wen，MIT 授權，見 `audio/LICENSE.txt`）
 - `privacy.html`：隱私說明
 - `docs/`：說明用的截圖
 
